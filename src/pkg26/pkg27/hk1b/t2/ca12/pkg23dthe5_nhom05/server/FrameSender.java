@@ -23,13 +23,19 @@ public class FrameSender extends Thread {
     /** Chất lượng JPEG mặc định. */
     public static final float DEFAULT_JPEG_QUALITY = 0.7f;
 
+    /** Chất lượng JPEG thấp nhất khi tự điều chỉnh. */
+    public static final float MIN_ADAPTIVE_QUALITY = 0.4f;
+
     private static final int MIN_FPS = 1;
     private static final int MAX_FPS = 60;
+    private static final float STEP_DOWN = 0.05f;
+    private static final float STEP_UP = 0.02f;
 
     private final Socket socket;
     private final ScreenCapture capture;
     private volatile int targetFps = DEFAULT_FPS;
     private volatile float jpegQuality = DEFAULT_JPEG_QUALITY;
+    private volatile float activeJpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile boolean running = true;
 
     /**
@@ -59,7 +65,16 @@ public class FrameSender extends Thread {
     }
 
     public void setJpegQuality(float quality) {
-        this.jpegQuality = Math.max(0.05f, Math.min(1.0f, quality));
+        float safeQuality = Math.max(0.3f, Math.min(0.9f, quality));
+        this.jpegQuality = safeQuality;
+        this.activeJpegQuality = safeQuality;
+    }
+
+    /**
+     * Chất lượng JPEG đang được dùng cho khung hình gần nhất.
+     */
+    public float getActiveJpegQuality() {
+        return activeJpegQuality;
     }
 
     /**
@@ -84,9 +99,11 @@ public class FrameSender extends Thread {
                 long frameInterval = 1_000_000_000L / Math.max(MIN_FPS, targetFps);
 
                 BufferedImage image = capture.capture();
-                byte[] jpeg = ImageEncoder.encodeJpeg(image, jpegQuality);
+                byte[] jpeg = ImageEncoder.encodeJpeg(image, activeJpegQuality);
                 PacketIO.writePacket(out, PacketType.FRAME, jpeg);
 
+                long elapsed = System.nanoTime() - frameStart;
+                adjustQuality(elapsed, frameInterval);
                 sleepRemaining(frameStart, frameInterval);
             }
         } catch (IOException e) {
@@ -99,6 +116,20 @@ public class FrameSender extends Thread {
         } finally {
             running = false;
             closeQuietly();
+        }
+    }
+
+    /**
+     * Giảm chất lượng JPEG khi một khung gửi quá lâu, tăng lại khi đường
+     * truyền còn nhanh để giữ tốc độ khung hình ổn định.
+     */
+    private void adjustQuality(long elapsedNs, long frameIntervalNs) {
+        float maxQuality = jpegQuality;
+        float minQuality = Math.min(MIN_ADAPTIVE_QUALITY, maxQuality);
+        if (elapsedNs > frameIntervalNs) {
+            activeJpegQuality = Math.max(minQuality, activeJpegQuality - STEP_DOWN);
+        } else if (elapsedNs < (long) (frameIntervalNs * 0.7)) {
+            activeJpegQuality = Math.min(maxQuality, activeJpegQuality + STEP_UP);
         }
     }
 
