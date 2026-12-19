@@ -26,6 +26,8 @@ public class FrameSender extends Thread {
     /** Chất lượng JPEG thấp nhất khi tự điều chỉnh. */
     public static final float MIN_ADAPTIVE_QUALITY = 0.4f;
 
+    /** Chiều rộng khung hình tối đa mặc định (giúp giảm dữ liệu truyền). */
+    public static final int DEFAULT_MAX_WIDTH = 1280;
     private static final int MIN_FPS = 1;
     private static final int MAX_FPS = 60;
     private static final float STEP_DOWN = 0.05f;
@@ -36,6 +38,7 @@ public class FrameSender extends Thread {
     private volatile int targetFps = DEFAULT_FPS;
     private volatile float jpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile float activeJpegQuality = DEFAULT_JPEG_QUALITY;
+    private volatile int maxWidth = DEFAULT_MAX_WIDTH;
     private volatile boolean running = true;
 
     /**
@@ -78,6 +81,20 @@ public class FrameSender extends Thread {
     }
 
     /**
+     * Chiều rộng khung hình tối đa. Dùng 0 để giữ nguyên kích thước màn hình.
+     */
+    public int getMaxWidth() {
+        return maxWidth;
+    }
+
+    public void setMaxWidth(int maxWidth) {
+        if (maxWidth < 0) {
+            throw new IllegalArgumentException("Chiều rộng tối đa không được âm");
+        }
+        this.maxWidth = maxWidth;
+    }
+
+    /**
      * Dừng luồng gửi và đóng kết nối của Client.
      */
     public void shutdown() {
@@ -99,6 +116,7 @@ public class FrameSender extends Thread {
                 long frameInterval = 1_000_000_000L / Math.max(MIN_FPS, targetFps);
 
                 BufferedImage image = capture.capture();
+                image = scaleIfNeeded(image);
                 byte[] jpeg = ImageEncoder.encodeJpeg(image, activeJpegQuality);
                 PacketIO.writePacket(out, PacketType.FRAME, jpeg);
 
@@ -117,6 +135,19 @@ public class FrameSender extends Thread {
             running = false;
             closeQuietly();
         }
+    }
+
+    /**
+     * Thu nhỏ ảnh theo chiều rộng tối đa đã cấu hình, giữ đúng tỷ lệ.
+     */
+    private BufferedImage scaleIfNeeded(BufferedImage image) {
+        int limit = maxWidth;
+        if (limit <= 0 || image.getWidth() <= limit) {
+            return image;
+        }
+        int targetHeight = Math.max(1,
+                Math.round(image.getHeight() * (limit / (float) image.getWidth())));
+        return ImageEncoder.resize(image, limit, targetHeight);
     }
 
     /**

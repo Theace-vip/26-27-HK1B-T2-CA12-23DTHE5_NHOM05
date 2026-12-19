@@ -1,6 +1,7 @@
 package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server;
 
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -55,6 +56,29 @@ public final class ImageEncoder {
      */
     public static byte[] encodeJpeg(BufferedImage image) throws IOException {
         return encodeJpeg(image, DEFAULT_QUALITY);
+    }
+
+    /**
+     * Thu nhỏ ảnh theo chiều rộng và chiều cao mới, giữ nội dung hiển thị.
+     */
+    public static BufferedImage resize(BufferedImage source, int targetWidth, int targetHeight) {
+        if (source == null) {
+            throw new IllegalArgumentException("Ảnh không được null");
+        }
+        int width = Math.max(1, targetWidth);
+        int height = Math.max(1, targetHeight);
+        BufferedImage resized = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = resized.createGraphics();
+        try {
+            graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+                    RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            graphics.setRenderingHint(RenderingHints.KEY_RENDERING,
+                    RenderingHints.VALUE_RENDER_QUALITY);
+            graphics.drawImage(source, 0, 0, width, height, null);
+        } finally {
+            graphics.dispose();
+        }
+        return resized;
     }
 
     /**
