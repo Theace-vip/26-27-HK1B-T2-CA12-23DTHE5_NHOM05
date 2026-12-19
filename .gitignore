@@ -1,0 +1,41 @@
+# Build output
+build/
+dist/
+target/
+bin/
+out/
+
+# NetBeans
+nbproject/private/
+nbproject/build-impl.xml
+nbbuild/
+nbdist/
+.nb-gradle/
+
+# IDE / personal config
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.classpath
+.project
+
+# Binary / large files
+*.jar
+*.war
+*.ear
+*.zip
+*.rar
+*.class
+
+# Logs and temp
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Freebuff / tool files
+.freebuff/
+.cloud-attachments/
