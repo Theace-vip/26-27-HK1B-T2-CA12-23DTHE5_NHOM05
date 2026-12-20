@@ -10,16 +10,38 @@ import javax.imageio.ImageIO;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.stream.ImageOutputStream;
+import javax.imageio.stream.MemoryCacheImageOutputStream;
 
 /**
  * Nén ảnh màn hình thành dữ liệu JPEG để gửi qua mạng.
+ *
+ * <p>Mỗi luồng dùng lại một bộ ghi JPEG riêng để giảm thời gian nén.</p>
  */
 public final class ImageEncoder {
 
     /** Chất lượng JPEG mặc định (0.0 - 1.0). */
     public static final float DEFAULT_QUALITY = 0.7f;
 
+    private static final ThreadLocal<EncoderState> STATES =
+            ThreadLocal.withInitial(EncoderState::new);
+
     private ImageEncoder() {
+    }
+
+    /**
+     * Bộ ghi JPEG và bộ đệm dùng lại theo từng luồng.
+     */
+    private static final class EncoderState {
+
+        private final ImageWriter writer;
+        private final ImageWriteParam param;
+        private final ByteArrayOutputStream output = new ByteArrayOutputStream(64 * 1024);
+
+        private EncoderState() {
+            writer = ImageIO.getImageWritersByFormatName("jpeg").next();
+            param = writer.getDefaultWriteParam();
+            param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        }
     }
 
     /**
@@ -36,19 +58,15 @@ public final class ImageEncoder {
         BufferedImage rgbImage = toRgb(image);
         float safeQuality = Math.max(0.05f, Math.min(1.0f, quality));
 
-        ImageWriter writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-        ImageWriteParam param = writer.getDefaultWriteParam();
-        param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        param.setCompressionQuality(safeQuality);
-
-        ByteArrayOutputStream output = new ByteArrayOutputStream(64 * 1024);
-        try (ImageOutputStream imageOutput = ImageIO.createImageOutputStream(output)) {
-            writer.setOutput(imageOutput);
-            writer.write(null, new IIOImage(rgbImage, null, null), param);
-        } finally {
-            writer.dispose();
+        EncoderState state = STATES.get();
+        state.output.reset();
+        state.param.setCompressionQuality(safeQuality);
+        try (ImageOutputStream imageOutput =
+                new MemoryCacheImageOutputStream(state.output)) {
+            state.writer.setOutput(imageOutput);
+            state.writer.write(null, new IIOImage(rgbImage, null, null), state.param);
         }
-        return output.toByteArray();
+        return state.output.toByteArray();
     }
 
     /**
