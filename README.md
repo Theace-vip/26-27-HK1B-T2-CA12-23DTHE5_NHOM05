@@ -47,7 +47,7 @@ feature/<MSSV>-issue-<Số_Issue>-<Tên_ngắn_gọn>
 
 Ví dụ: `feature/2380614494-issue-1-giao-thuc-goi-tin`.
 
-- Merge xong thì xoá nhánh (kho lưu trữ đã bật tự xoá nhánh sau khi merge).
+- Merge xong thì **giữ lại nhánh** (đã tắt tự xoá nhánh sau merge) để còn đối chiếu ai làm Issue/PR nào.
 
 ### 4. Commit
 
@@ -80,7 +80,7 @@ Quy tắc duyệt:
 4. `git push -u origin <tên nhánh>`.
 5. Mở Pull Request vào `main`: ghi mô tả, `Closes #...`, ảnh chụp màn hình; chọn Reviewer.
 6. Nhờ thành viên khác kiểm tra và Approve.
-7. Merge PR; nhánh tự xoá; cập nhật bảng đóng góp bên dưới.
+7. Merge PR; giữ lại nhánh; cập nhật bảng đóng góp bên dưới.
 
 ## Thành viên và bảng đóng góp
 
