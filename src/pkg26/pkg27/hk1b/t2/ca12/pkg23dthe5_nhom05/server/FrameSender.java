@@ -1,10 +1,12 @@
 package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server;
 
 import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
+import java.util.Arrays;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketIO;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketType;
 
@@ -14,6 +16,9 @@ import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketType;
  * <p>Ngay khi bắt đầu, luồng gửi gói {@link PacketType#SCREEN_INFO}. Sau đó
  * luồng lặp lại: chụp màn hình, nén JPEG và gửi gói {@link PacketType#FRAME}
  * theo tốc độ khung hình đã cấu hình.</p>
+ *
+ * <p>Khi bật tùy chọn bỏ qua khung hình trùng lặp, khung nào có điểm ảnh
+ * giống hệt khung đã gửi trước đó sẽ không được nén và không được gửi.</p>
  */
 public class FrameSender extends Thread {
 
@@ -39,7 +44,10 @@ public class FrameSender extends Thread {
     private volatile float jpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile float activeJpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile int maxWidth = DEFAULT_MAX_WIDTH;
+    private volatile boolean skipUnchangedFrames = true;
     private volatile boolean running = true;
+    private volatile int[] lastSentPixels;
+    private int lastSentMaxWidth;
 
     /**
      * @param socket kết nối TCP tới Client
@@ -95,6 +103,27 @@ public class FrameSender extends Thread {
     }
 
     /**
+     * Có đang bỏ qua khung hình trùng lặp hay không (mặc định bật).
+     */
+    public boolean isSkipUnchangedFrames() {
+        return skipUnchangedFrames;
+    }
+
+    /**
+     * Bật hoặc tắt việc bỏ qua khung hình trùng lặp.
+     *
+     * <p>Khi bật, khung hình có điểm ảnh giống hệt khung đã gửi gần nhất sẽ
+     * không được nén và không được gửi, giúp giảm băng thông và CPU. Tắt tùy
+     * chọn này để luôn gửi mọi khung hình.</p>
+     */
+    public void setSkipUnchangedFrames(boolean skipUnchangedFrames) {
+        this.skipUnchangedFrames = skipUnchangedFrames;
+        if (!skipUnchangedFrames) {
+            lastSentPixels = null;
+        }
+    }
+
+    /**
      * Dừng luồng gửi và đóng kết nối của Client.
      */
     public void shutdown() {
@@ -116,9 +145,21 @@ public class FrameSender extends Thread {
                 long frameInterval = 1_000_000_000L / Math.max(MIN_FPS, targetFps);
 
                 BufferedImage image = capture.capture();
-                image = scaleIfNeeded(image);
+                int limit = maxWidth;
+                int[] pixels = skipUnchangedFrames ? copyPixels(image) : null;
+                if (pixels != null && isSameAsLastSent(pixels, limit)) {
+                    sleepRemaining(frameStart, frameInterval);
+                    continue;
+                }
+
+                image = scaleIfNeeded(image, limit);
                 byte[] jpeg = ImageEncoder.encodeJpeg(image, activeJpegQuality);
                 PacketIO.writePacket(out, PacketType.FRAME, jpeg);
+
+                if (pixels != null) {
+                    lastSentMaxWidth = limit;
+                    lastSentPixels = pixels;
+                }
 
                 long elapsed = System.nanoTime() - frameStart;
                 adjustQuality(elapsed, frameInterval);
@@ -140,14 +181,37 @@ public class FrameSender extends Thread {
     /**
      * Thu nhỏ ảnh theo chiều rộng tối đa đã cấu hình, giữ đúng tỷ lệ.
      */
-    private BufferedImage scaleIfNeeded(BufferedImage image) {
-        int limit = maxWidth;
+    private BufferedImage scaleIfNeeded(BufferedImage image, int limit) {
         if (limit <= 0 || image.getWidth() <= limit) {
             return image;
         }
         int targetHeight = Math.max(1,
                 Math.round(image.getHeight() * (limit / (float) image.getWidth())));
         return ImageEncoder.resize(image, limit, targetHeight);
+    }
+
+    /**
+     * Chép điểm ảnh ra mảng int để so sánh với khung đã gửi trước đó.
+     */
+    private static int[] copyPixels(BufferedImage image) {
+        int width = image.getWidth();
+        int height = image.getHeight();
+        if (image.getType() == BufferedImage.TYPE_INT_RGB) {
+            int[] data = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+            return Arrays.copyOf(data, width * height);
+        }
+        return image.getRGB(0, 0, width, height, null, 0, width);
+    }
+
+    /**
+     * Kiểm tra khung mới có trùng khớp hoàn toàn với khung đã gửi gần nhất
+     * không. Nếu chiều rộng tối đa thay đổi thì coi như khác để gửi lại.
+     */
+    private boolean isSameAsLastSent(int[] pixels, int limit) {
+        int[] lastPixels = lastSentPixels;
+        return lastPixels != null
+                && limit == lastSentMaxWidth
+                && Arrays.equals(pixels, lastPixels);
     }
 
     /**
