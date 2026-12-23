@@ -92,6 +92,19 @@ Quy tắc duyệt:
 
 > Hai thành viên còn lại cập nhật MSSV, họ tên và các Pull Request đã thực hiện khi làm xong phần của mình.
 
+### Phần đã hoàn thành của Người 1 (Nguyễn Thiếu Bảo - 2380614494)
+
+| Issue | Nội dung | Nhánh | Pull Request | Trạng thái |
+|---|---|---|---|---|
+| #1 | Giao thức gói tin dùng chung (`Packet`, `PacketType`, `PacketIO`) | `feature/2380614494-issue-1-giao-thuc-goi-tin` | #5 | Đã merge |
+| #2 | Chụp màn hình, nén JPEG, gửi khung hình qua TCP | `feature/2380614494-issue-2-chup-man-hinh-gui-khung-hinh` | #6 | Chờ duyệt |
+| #3 | Tài liệu dự án (`README.md`, `PLAN.md`) | `feature/2380614494-issue-3-tai-lieu-du-an` | #7 | Chờ duyệt |
+| #4 | Bỏ qua khung hình trùng lặp để giảm băng thông | `feature/2380614494-issue-4-bo-qua-khung-trung-lap` | #19 | Chờ duyệt |
+| #12 | Nâng cấp Server: scale ảnh, chỉnh JPEG/FPS theo mạng, nhiều Client | - | - | Tuần 3 |
+| #18 | Cập nhật README, bảng đóng góp, kịch bản demo, vấn đáp | - | - | Tuần 4 |
+
+- Issue #2 và #4 dùng chung file `server/FrameSender.java` (nhánh #4 tạo từ nhánh #2), nên merge PR #6 trước PR #19.
+
 ## Cấu trúc mã nguồn
 
 ```
