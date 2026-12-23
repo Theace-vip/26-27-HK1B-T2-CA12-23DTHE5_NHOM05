@@ -309,20 +309,26 @@ Không dùng máy/tài khoản của người khác để commit. Không commit 
 
 - Mỗi đầu việc nhỏ là 1 Issue, gán cho đúng **1 người**.
 - Nhãn dùng: `enhancement`, `documentation`, `bug` (các nhãn có sẵn của GitHub).
-- Milestone: `Tuần 1`, `Tuần 2` (đã tạo); thêm `Tuần 3`, `Tuần 4` khi cần.
+- Milestone: `Tuần 1`, `Tuần 2`, `Tuần 3`, `Tuần 4` (đã tạo).
 - Danh sách Issue (số Issue là số thật trên GitHub):
 
 | Issue | Nội dung | Người làm | Nhãn | Milestone | Trạng thái |
 |---|---|---|---|---|---|
 | #1 | Thiết kế giao thức gói tin dùng chung cho Server và Client (`Packet`, `PacketType`, `PacketIO`) | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Đã xong (PR #5) |
-| #2 | Chụp màn hình, nén JPEG và gửi khung hình qua TCP | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Đang làm (PR #6) |
-| #3 | Viết tài liệu dự án: `PLAN.md` và `README.md` | Nguyễn Thiếu Bảo | documentation | Tuần 1 | Đang làm |
-| #4 | Nâng cấp Server: bỏ qua khung hình trùng lặp để giảm băng thông | Nguyễn Thiếu Bảo | enhancement | Tuần 2 | Chưa làm |
-| (tự tạo) | Giao diện Client, kết nối TCP, nhận/hiển thị khung hình | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
-| (tự tạo) | Gửi sự kiện chuột/bàn phím về Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
-| (tự tạo) | `RemoteServer` quản lý kết nối, `EventReceiver`, `InputController` | Người 3 | enhancement | Tuần 2 | Chưa làm |
-| (tự tạo) | Nâng cấp: FPS, toàn màn hình, tự kết nối lại | Võ Quốc Trí | enhancement | Tuần 3 | Chưa làm |
-| (tự tạo) | Nâng cấp: xác thực mật khẩu, ghi log kết nối | Người 3 | enhancement | Tuần 3 | Chưa làm |
+| #2 | Chụp màn hình, nén JPEG và gửi khung hình qua TCP | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Chờ duyệt (PR #6) |
+| #3 | Viết tài liệu dự án: `PLAN.md` và `README.md` | Nguyễn Thiếu Bảo | documentation | Tuần 1 | Chờ duyệt (PR #7) |
+| #4 | Nâng cấp Server: bỏ qua khung hình trùng lặp để giảm băng thông | Nguyễn Thiếu Bảo | enhancement | Tuần 2 | Chờ duyệt (PR #19) |
+| #8 | Client: tạo giao diện và kết nối TCP tới Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
+| #9 | Client: nhận và hiển thị khung hình màn hình Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
+| #10 | Client: bắt sự kiện chuột/bàn phím và gửi về Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
+| #11 | Server: quản lý kết nối, nhận sự kiện và giả lập chuột/bàn phím | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 2 | Chưa làm |
+| #12 | Nâng cấp Server: scale ảnh, chỉnh JPEG/FPS theo mạng và hỗ trợ nhiều Client | Nguyễn Thiếu Bảo | enhancement | Tuần 3 | Chưa làm |
+| #13 | Nâng cấp Client: hiển thị FPS/độ trễ, toàn màn hình và tự kết nối lại | Võ Quốc Trí | enhancement | Tuần 3 | Chưa làm |
+| #14 | Nâng cấp Server: xác thực mật khẩu/PIN, mã hóa TLS và ghi log kết nối | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 3 | Chưa làm |
+| #15 | Nâng cấp Client: đồng bộ clipboard giữa Client và Server | Võ Quốc Trí | enhancement | Tuần 3 | Chưa làm |
+| #16 | Kiểm thử end-to-end trên 2 máy LAN (phía Client) và sửa lỗi | Võ Quốc Trí | enhancement | Tuần 4 | Chưa làm |
+| #17 | Kiểm thử end-to-end trên 2 máy LAN (phía Server) và sửa lỗi | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 4 | Chưa làm |
+| #18 | Cập nhật README, bảng đóng góp, kịch bản demo và vấn đáp | Nguyễn Thiếu Bảo | documentation | Tuần 4 | Chưa làm |
 
 ### 10.3. Nhánh và commit
 
