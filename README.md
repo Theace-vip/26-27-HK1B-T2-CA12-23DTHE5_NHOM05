@@ -88,7 +88,7 @@ Quy tắc duyệt:
 |---|---|---|---|
 | 2380614494 | Nguyễn Thiếu Bảo | Giao thức gói tin dùng chung; chụp màn hình, nén JPEG, gửi khung hình qua TCP; tự điều chỉnh chất lượng JPEG; thu nhỏ khung hình | #5, #6 |
 | 2380614548 | Võ Quốc Trí | Giao diện Client, nhận/hiển thị khung hình, gửi sự kiện chuột/bàn phím | (cập nhật) |
-| (cập nhật) | (Thành viên 3) | Server quản lý kết nối, nhận sự kiện, giả lập chuột/bàn phím | (cập nhật) |
+| 23806114788 | Mai Quốc Lợi | Server quản lý kết nối, nhận sự kiện, giả lập chuột/bàn phím | (cập nhật) |
 
 > Hai thành viên còn lại cập nhật MSSV, họ tên và các Pull Request đã thực hiện khi làm xong phần của mình.
 
