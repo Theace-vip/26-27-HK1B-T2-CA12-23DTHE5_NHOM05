@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -25,6 +26,7 @@ public class RemoteClientFrame extends JFrame {
     private final JButton connectButton = new JButton("Kết nối");
     private final JButton disconnectButton = new JButton("Ngắt kết nối");
     private final JLabel statusLabel = new JLabel("Chưa kết nối");
+    private FrameReceiver frameReceiver;
 
     public RemoteClientFrame() {
         super("Remote Desktop - Client");
@@ -50,6 +52,7 @@ public class RemoteClientFrame extends JFrame {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
+                stopReceiver();
                 client.disconnect();
             }
         });
@@ -86,6 +89,8 @@ public class RemoteClientFrame extends JFrame {
                     statusLabel.setText("Đã kết nối tới " + host + ":" + port);
                     connectButton.setEnabled(false);
                     disconnectButton.setEnabled(true);
+                    screenPanel.clearFrame();
+                    startReceiver();
                 } catch (Exception e) {
                     Throwable cause = e.getCause() != null ? e.getCause() : e;
                     String message = cause instanceof IOException && cause.getMessage() != null
@@ -99,11 +104,47 @@ public class RemoteClientFrame extends JFrame {
         worker.execute();
     }
 
+    private void startReceiver() {
+        FrameReceiver.Listener listener = new FrameReceiver.Listener() {
+            @Override
+            public void onScreenInfo(int width, int height) {
+                screenPanel.setScreenInfo(width, height);
+            }
+
+            @Override
+            public void onFrame(BufferedImage image) {
+                screenPanel.setFrameImage(image);
+            }
+
+            @Override
+            public void onDisconnected(String reason) {
+                if (frameReceiver != null) {
+                    statusLabel.setText(reason);
+                    connectButton.setEnabled(true);
+                    disconnectButton.setEnabled(false);
+                    setControlsEnabled(true);
+                }
+            }
+        };
+        frameReceiver = new FrameReceiver(client.getInputStream(), listener);
+        frameReceiver.start();
+    }
+
+    private void stopReceiver() {
+        if (frameReceiver != null) {
+            frameReceiver.shutdown();
+            frameReceiver = null;
+        }
+    }
+
     private void disconnect() {
+        stopReceiver();
         client.disconnect();
+        screenPanel.clearFrame();
         statusLabel.setText("Đã ngắt kết nối");
         connectButton.setEnabled(true);
         disconnectButton.setEnabled(false);
+        setControlsEnabled(true);
     }
 
     private void setControlsEnabled(boolean enabled) {
