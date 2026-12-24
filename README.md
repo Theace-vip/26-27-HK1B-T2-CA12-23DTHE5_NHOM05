@@ -82,20 +82,20 @@ Quy tắc duyệt:
 6. Nhờ thành viên khác kiểm tra và Approve.
 7. Merge PR; giữ lại nhánh; cập nhật bảng đóng góp bên dưới.
 
-## Trạng thái dự án (cập nhật 24/12/2026)
+## Trạng thái dự án (cập nhật 25/12/2026)
 
-- **Đã merge:** Issue #1 (PR #5), #2 (PR #6), #3 (PR #7), #8 (PR #20), #9 (PR #21).
-- **Chờ duyệt:** Issue #4 (PR #19), #12 (PR #23), #18 (PR #24).
+- **Đã merge:** Issue #1 (PR #5), #2 (PR #6), #3 (PR #7), #4 (PR #19), #8 (PR #20), #9 (PR #21), #10 (PR #27), #12 (PR #23), #13 (PR #28), #18 (PR #24).
+- **Chờ duyệt:** Issue #25 (PR #26 — phân chia lại mã nguồn thành các thư mục).
 - **Chờ bổ sung:** Issue #11 (PR #22 mới có `InputController`, còn thiếu `RemoteServer` và `EventReceiver`).
-- **Chưa làm:** Issue #10, #13–#17 (Client gửi sự kiện, nâng cấp tuần 3, kiểm thử trên 2 máy LAN).
-- Trên `main` hiện chạy được Client (nhận và hiển thị khung hình). Server **chưa có** lớp khởi động `RemoteServer` nên chưa chạy end-to-end được.
+- **Chưa làm:** Issue #14–#17 (xác thực/mã hóa, đồng bộ clipboard, kiểm thử trên 2 máy LAN).
+- Trên `main` hiện chạy được Client (nhận, hiển thị khung hình, gửi sự kiện chuột/bàn phím, FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại). Server **chưa có** lớp khởi động `RemoteServer` nên chưa chạy end-to-end được.
 
 ## Thành viên và bảng đóng góp
 
 | MSSV | Họ và Tên | Công việc đã thực hiện | Merge Requests |
 |---|---|---|---|
-| 2380614494 | Nguyễn Thiếu Bảo | Giao thức gói tin dùng chung; chụp màn hình, nén JPEG, gửi khung hình qua TCP; tài liệu dự án; bỏ qua khung hình trùng lặp; thu nhỏ ảnh theo kích thước Client, tự chỉnh JPEG/FPS, chọn màn hình | #5, #6, #7, #19 (chờ duyệt), #23 (chờ duyệt), #24 (chờ duyệt) |
-| 2380614548 | Võ Quốc Trí | Giao diện Client, kết nối TCP, nhận và hiển thị khung hình giữ đúng tỷ lệ | #20, #21 |
+| 2380614494 | Nguyễn Thiếu Bảo | Giao thức gói tin dùng chung; chụp màn hình, nén JPEG, gửi khung hình qua TCP; tài liệu dự án; bỏ qua khung hình trùng lặp; thu nhỏ ảnh theo kích thước Client, tự chỉnh JPEG/FPS, chọn màn hình; phân chia lại thư mục | #5, #6, #7, #19, #23 (chờ duyệt), #24, #26 (chờ duyệt) |
+| 2380614548 | Võ Quốc Trí | Giao diện Client, kết nối TCP, nhận và hiển thị khung hình giữ đúng tỷ lệ; bắt sự kiện chuột/bàn phím gửi về Server; FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại | #20, #21, #27, #28 |
 | 23806114788 | Mai Quốc Lợi | Giả lập chuột/bàn phím bằng Robot; Server quản lý kết nối, nhận sự kiện | #22 (chờ bổ sung) |
 
 ### Phần đã hoàn thành của Người 1 (Nguyễn Thiếu Bảo - 2380614494)
@@ -105,35 +105,42 @@ Quy tắc duyệt:
 | #1 | Giao thức gói tin dùng chung (`Packet`, `PacketType`, `PacketIO`) | `feature/2380614494-issue-1-giao-thuc-goi-tin` | #5 | Đã merge |
 | #2 | Chụp màn hình, nén JPEG, gửi khung hình qua TCP | `feature/2380614494-issue-2-chup-man-hinh-gui-khung-hinh` | #6 | Đã merge |
 | #3 | Tài liệu dự án (`README.md`, `PLAN.md`) | `feature/2380614494-issue-3-tai-lieu-du-an` | #7 | Đã merge |
-| #4 | Bỏ qua khung hình trùng lặp để giảm băng thông | `feature/2380614494-issue-4-bo-qua-khung-trung-lap` | #19 | Chờ duyệt |
+| #4 | Bỏ qua khung hình trùng lặp để giảm băng thông | `feature/2380614494-issue-4-bo-qua-khung-trung-lap` | #19 | Đã merge |
 | #12 | Nâng cấp Server: thu nhỏ ảnh theo Client, tự chỉnh JPEG/FPS, chọn màn hình, nhiều Client | `feature/2380614494-issue-12-toi-uu-gui-khung-hinh` | #23 | Chờ duyệt |
-| #18 | Cập nhật README, bảng đóng góp, kịch bản demo, vấn đáp | `feature/2380614494-issue-18-cap-nhat-readme-demo` | #24 | Chờ duyệt |
+| #18 | Cập nhật README, bảng đóng góp, kịch bản demo, vấn đáp | `feature/2380614494-issue-18-cap-nhat-readme-demo` | #24 | Đã merge |
+| #25 | Phân chia lại mã nguồn thành các thư mục rõ ràng | `feature/2380614494-issue-25-phan-chia-lai-thu-muc` | #26 | Chờ duyệt |
 
-> Ba PR đang mở (#19, #23, #24) đã đồng bộ với `main`. Khi `main` thay đổi, Approve cũ có thể bị GitHub tự huỷ; cần duyệt lại ngay trước khi merge.
+> PR #23 và #26 đã đồng bộ với `main`. Khi `main` thay đổi, Approve cũ có thể bị GitHub tự huỷ; cần duyệt lại ngay trước khi merge (merge #23 trước #26).
 
 ## Cấu trúc mã nguồn
 
 ```
 src/pkg26/pkg27/hk1b/t2/ca12/pkg23dthe5_nhom05/
+├── App.java                     # Điểm khởi động chính (mở giao diện Client)
 ├── common/
-│   ├── Packet.java          # Gói tin (loại gói, dữ liệu)
-│   ├── PacketType.java      # Mã loại gói tin
-│   └── PacketIO.java        # Ghi/đọc gói tin, đổi số nguyên <-> byte
+│   ├── Packet.java              # Gói tin (loại gói, dữ liệu)
+│   ├── PacketType.java          # Mã loại gói tin
+│   └── PacketIO.java            # Ghi/đọc gói tin, đổi số nguyên <-> byte
 ├── server/
-│   ├── ScreenCapture.java   # Chụp màn hình bằng Robot (chọn màn hình: PR #23 chờ duyệt)
-│   ├── ImageEncoder.java    # Nén JPEG, thu nhỏ ảnh (scaleToFit: PR #23 chờ duyệt)
-│   ├── FrameSender.java     # Gửi SCREEN_INFO + FRAME cho một Client (bỏ qua khung trùng: PR #19; tự chỉnh JPEG/FPS: PR #23 — chờ duyệt)
-│   ├── RemoteServer.java    # (Issue #11, chưa có) ServerSocket, quản lý kết nối
-│   ├── EventReceiver.java   # (Issue #11, chưa có) Nhận sự kiện chuột/bàn phím
-│   └── InputController.java # (PR #22, chờ bổ sung) Giả lập chuột/bàn phím bằng Robot
+│   ├── capture/
+│   │   └── ScreenCapture.java   # Chụp màn hình bằng Robot (chọn màn hình: PR #23 chờ duyệt)
+│   ├── media/
+│   │   └── ImageEncoder.java    # Nén JPEG, thu nhỏ ảnh (scaleToFit: PR #23 chờ duyệt)
+│   └── network/
+│       └── FrameSender.java     # Gửi SCREEN_INFO + FRAME cho một Client (bỏ qua khung trùng: PR #19; tự chỉnh JPEG/FPS: PR #23 — chờ duyệt)
 ├── client/
-│   ├── RemoteClientFrame.java # Giao diện Swing: nhập IP/cổng, Kết nối/Ngắt kết nối, dòng trạng thái
-│   ├── RemoteClient.java    # Kết nối TCP tới Server
-│   ├── FrameReceiver.java   # Nhận SCREEN_INFO + FRAME, giải nén JPEG
-│   ├── RemoteScreenPanel.java # Hiển thị khung hình giữ đúng tỷ lệ
-│   └── EventSender.java     # (Issue #10, chưa có) Gửi sự kiện chuột/bàn phím
-└── HK1BT2CA1223DTHE5_NHOM05.java # Lớp mẫu của NetBeans (chưa dùng)
+│   ├── network/
+│   │   ├── RemoteClient.java    # Kết nối TCP
+│   │   ├── FrameReceiver.java   # Nhận SCREEN_INFO + FRAME, giải nén JPEG
+│   │   ├── EventSender.java     # Gửi sự kiện chuột/bàn phím (Issue #10)
+│   │   └── ConnectionStats.java # Tính FPS, băng thông, độ trễ (Issue #13)
+│   └── ui/
+│       ├── RemoteClientFrame.java   # Giao diện Swing: nhập IP/cổng, FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại
+│       └── RemoteScreenPanel.java   # Hiển thị khung hình giữ đúng tỷ lệ, bắt sự kiện chuột/bàn phím
+└── demo/                        # Chương trình chạy thử: Demo, Issue4Test, Issue12Test
 ```
+
+- Phần còn thiếu của Issue #11 (`RemoteServer`, `EventReceiver`, `InputController`) sẽ được thêm vào `server/network`, `server/input` (hoặc vị trí nhóm thống nhất khi làm Issue #11).
 
 ## Giao thức gói tin
 
@@ -161,26 +168,30 @@ Mỗi gói gồm: `1 byte loại gói` + `4 byte độ dài dữ liệu` + `dữ
 
 ## Cách chạy
 
-- Build bằng NetBeans hoặc:
+- Build bằng NetBeans (lớp chính là `App`) hoặc:
 
 ```bash
 mkdir -p build/classes
 javac -encoding UTF-8 -d build/classes $(find src -name "*.java")
 ```
 
-- Chạy Client (máy điều khiển):
+- Chạy chương trình (mở giao diện Client trên máy Client):
 
 ```bash
-java -cp build/classes pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.RemoteClientFrame
+java -cp build/classes pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.App
 ```
 
-Nhập IP và cổng `12345` của máy Server, bấm **Kết nối**.
+  Hoặc chạy riêng `RemoteClientFrame`: `java -cp build/classes pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.ui.RemoteClientFrame`.
+
+Nhập IP và cổng `12345` của máy Server trên giao diện Client, bấm **Kết nối**.
 
 - Chạy Server (máy được điều khiển): **chưa có** lớp `RemoteServer` trên `main` (Issue #11 đang chờ bổ sung). Khi Issue #11 xong, lệnh sẽ là:
 
 ```bash
-java -cp build/classes pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.RemoteServer
+java -cp build/classes pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.network.RemoteServer
 ```
+
+- Chương trình chạy thử (`Demo`, `Issue4Test`, `Issue12Test`): xem [demo/README.md](demo/README.md).
 
 - Chạy trên 2 máy trong cùng mạng LAN:
   1. Hai máy nối cùng một mạng Wi-Fi/LAN.
