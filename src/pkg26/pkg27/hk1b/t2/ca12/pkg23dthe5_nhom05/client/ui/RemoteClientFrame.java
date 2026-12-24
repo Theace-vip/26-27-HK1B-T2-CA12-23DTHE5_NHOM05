@@ -1,4 +1,4 @@
-package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client;
+package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.ui;
 
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -21,6 +21,10 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.ConnectionStats;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.EventSender;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.FrameReceiver;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.RemoteClient;
 
 /**
  * Giao diện Client điều khiển màn hình từ xa.

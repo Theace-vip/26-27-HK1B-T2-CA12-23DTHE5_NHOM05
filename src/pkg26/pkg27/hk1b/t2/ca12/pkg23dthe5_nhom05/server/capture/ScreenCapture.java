@@ -1,4 +1,4 @@
-package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server;
+package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.capture;
 
 import java.awt.AWTException;
 import java.awt.GraphicsDevice;
