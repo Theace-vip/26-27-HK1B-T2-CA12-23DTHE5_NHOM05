@@ -19,6 +19,9 @@ import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketType;
  *
  * <p>Khi bật tùy chọn bỏ qua khung hình trùng lặp, khung nào có điểm ảnh
  * giống hệt khung đã gửi trước đó sẽ không được nén và không được gửi.</p>
+ *
+ * <p>Chất lượng JPEG và FPS được tự điều chỉnh theo tốc độ mạng, và ảnh được
+ * thu nhỏ theo kích thước tối đa đã cấu hình.</p>
  */
 public class FrameSender extends Thread {
 
@@ -28,26 +31,36 @@ public class FrameSender extends Thread {
     /** Chất lượng JPEG mặc định. */
     public static final float DEFAULT_JPEG_QUALITY = 0.7f;
 
-    /** Chất lượng JPEG thấp nhất khi tự điều chỉnh. */
-    public static final float MIN_ADAPTIVE_QUALITY = 0.4f;
+    /** Chất lượng JPEG thấp nhất khi tự điều chỉnh theo tốc độ mạng. */
+    public static final float MIN_ADAPTIVE_QUALITY = 0.5f;
+
+    /** Chất lượng JPEG cao nhất khi tự điều chỉnh theo tốc độ mạng. */
+    public static final float MAX_ADAPTIVE_QUALITY = 0.8f;
+
+    /** Số khung hình mỗi giây thấp nhất khi tự điều chỉnh theo tốc độ mạng. */
+    public static final int MIN_ADAPTIVE_FPS = 5;
 
     /** Chiều rộng khung hình tối đa mặc định (giúp giảm dữ liệu truyền). */
     public static final int DEFAULT_MAX_WIDTH = 1280;
     private static final int MIN_FPS = 1;
     private static final int MAX_FPS = 60;
+    private static final int FPS_STEP = 1;
     private static final float STEP_DOWN = 0.05f;
     private static final float STEP_UP = 0.02f;
 
     private final Socket socket;
     private final ScreenCapture capture;
     private volatile int targetFps = DEFAULT_FPS;
+    private volatile int activeFps = DEFAULT_FPS;
     private volatile float jpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile float activeJpegQuality = DEFAULT_JPEG_QUALITY;
     private volatile int maxWidth = DEFAULT_MAX_WIDTH;
+    private volatile int maxHeight;
     private volatile boolean skipUnchangedFrames = true;
     private volatile boolean running = true;
     private volatile int[] lastSentPixels;
     private int lastSentMaxWidth;
+    private int lastSentMaxHeight;
 
     /**
      * @param socket kết nối TCP tới Client
@@ -64,11 +77,20 @@ public class FrameSender extends Thread {
         return targetFps;
     }
 
+    /**
+     * Số khung hình mỗi giây đang thực sự dùng, tự giảm khi mạng chậm và
+     * tăng lại khi mạng tốt.
+     */
+    public int getActiveFps() {
+        return activeFps;
+    }
+
     public void setTargetFps(int fps) {
         if (fps < MIN_FPS || fps > MAX_FPS) {
             throw new IllegalArgumentException("FPS phải trong khoảng " + MIN_FPS + " đến " + MAX_FPS);
         }
         this.targetFps = fps;
+        this.activeFps = fps;
     }
 
     public float getJpegQuality() {
@@ -76,7 +98,8 @@ public class FrameSender extends Thread {
     }
 
     public void setJpegQuality(float quality) {
-        float safeQuality = Math.max(0.3f, Math.min(0.9f, quality));
+        float safeQuality = Math.max(MIN_ADAPTIVE_QUALITY,
+                Math.min(MAX_ADAPTIVE_QUALITY, quality));
         this.jpegQuality = safeQuality;
         this.activeJpegQuality = safeQuality;
     }
@@ -100,6 +123,29 @@ public class FrameSender extends Thread {
             throw new IllegalArgumentException("Chiều rộng tối đa không được âm");
         }
         this.maxWidth = maxWidth;
+    }
+
+    /**
+     * Chiều cao khung hình tối đa. Dùng 0 để giữ nguyên chiều cao màn hình.
+     */
+    public int getMaxHeight() {
+        return maxHeight;
+    }
+
+    public void setMaxHeight(int maxHeight) {
+        if (maxHeight < 0) {
+            throw new IllegalArgumentException("Chiều cao tối đa không được âm");
+        }
+        this.maxHeight = maxHeight;
+    }
+
+    /**
+     * Đặt kích thước tối đa của khung hình gửi cho Client (ví dụ theo kích
+     * thước vùng hiển thị của Client). Dùng 0 để không giới hạn chiều đó.
+     */
+    public void setTargetSize(int width, int height) {
+        setMaxWidth(width);
+        setMaxHeight(height);
     }
 
     /**
@@ -142,28 +188,31 @@ public class FrameSender extends Thread {
 
             while (running && !clientSocket.isClosed()) {
                 long frameStart = System.nanoTime();
-                long frameInterval = 1_000_000_000L / Math.max(MIN_FPS, targetFps);
+                long frameInterval = 1_000_000_000L / Math.max(MIN_FPS, activeFps);
 
                 BufferedImage image = capture.capture();
-                int limit = maxWidth;
+                int limitWidth = maxWidth;
+                int limitHeight = maxHeight;
                 int[] pixels = skipUnchangedFrames ? copyPixels(image) : null;
-                if (pixels != null && isSameAsLastSent(pixels, limit)) {
+                if (pixels != null && isSameAsLastSent(pixels, limitWidth, limitHeight)) {
                     sleepRemaining(frameStart, frameInterval);
                     continue;
                 }
 
-                image = scaleIfNeeded(image, limit);
+                image = scaleIfNeeded(image);
                 byte[] jpeg = ImageEncoder.encodeJpeg(image, activeJpegQuality);
                 PacketIO.writePacket(out, PacketType.FRAME, jpeg);
 
                 if (pixels != null) {
-                    lastSentMaxWidth = limit;
+                    lastSentMaxWidth = limitWidth;
+                    lastSentMaxHeight = limitHeight;
                     lastSentPixels = pixels;
                 }
 
                 long elapsed = System.nanoTime() - frameStart;
-                adjustQuality(elapsed, frameInterval);
-                sleepRemaining(frameStart, frameInterval);
+                adjustAdaptive(elapsed, frameInterval);
+                long nextInterval = 1_000_000_000L / Math.max(MIN_FPS, activeFps);
+                sleepRemaining(frameStart, nextInterval);
             }
         } catch (IOException e) {
             if (running) {
@@ -179,15 +228,17 @@ public class FrameSender extends Thread {
     }
 
     /**
-     * Thu nhỏ ảnh theo chiều rộng tối đa đã cấu hình, giữ đúng tỷ lệ.
+     * Thu nhỏ ảnh theo kích thước tối đa (chiều rộng, chiều cao) đã cấu
+     * hình, giữ đúng tỷ lệ và không phóng to.
      */
-    private BufferedImage scaleIfNeeded(BufferedImage image, int limit) {
-        if (limit <= 0 || image.getWidth() <= limit) {
+    private BufferedImage scaleIfNeeded(BufferedImage image) {
+        int limitWidth = maxWidth;
+        int limitHeight = maxHeight;
+        if ((limitWidth <= 0 || image.getWidth() <= limitWidth)
+                && (limitHeight <= 0 || image.getHeight() <= limitHeight)) {
             return image;
         }
-        int targetHeight = Math.max(1,
-                Math.round(image.getHeight() * (limit / (float) image.getWidth())));
-        return ImageEncoder.resize(image, limit, targetHeight);
+        return ImageEncoder.scaleToFit(image, limitWidth, limitHeight);
     }
 
     /**
@@ -205,26 +256,27 @@ public class FrameSender extends Thread {
 
     /**
      * Kiểm tra khung mới có trùng khớp hoàn toàn với khung đã gửi gần nhất
-     * không. Nếu chiều rộng tối đa thay đổi thì coi như khác để gửi lại.
+     * không. Nếu kích thước tối đa thay đổi thì coi như khác để gửi lại.
      */
-    private boolean isSameAsLastSent(int[] pixels, int limit) {
+    private boolean isSameAsLastSent(int[] pixels, int limitWidth, int limitHeight) {
         int[] lastPixels = lastSentPixels;
         return lastPixels != null
-                && limit == lastSentMaxWidth
+                && limitWidth == lastSentMaxWidth
+                && limitHeight == lastSentMaxHeight
                 && Arrays.equals(pixels, lastPixels);
     }
 
     /**
-     * Giảm chất lượng JPEG khi một khung gửi quá lâu, tăng lại khi đường
-     * truyền còn nhanh để giữ tốc độ khung hình ổn định.
+     * Giảm chất lượng JPEG và FPS khi một khung gửi quá lâu (mạng chậm),
+     * tăng lại khi đường truyền còn nhanh để giữ độ trễ thấp.
      */
-    private void adjustQuality(long elapsedNs, long frameIntervalNs) {
-        float maxQuality = jpegQuality;
-        float minQuality = Math.min(MIN_ADAPTIVE_QUALITY, maxQuality);
+    private void adjustAdaptive(long elapsedNs, long frameIntervalNs) {
         if (elapsedNs > frameIntervalNs) {
-            activeJpegQuality = Math.max(minQuality, activeJpegQuality - STEP_DOWN);
+            activeJpegQuality = Math.max(MIN_ADAPTIVE_QUALITY, activeJpegQuality - STEP_DOWN);
+            activeFps = Math.max(MIN_ADAPTIVE_FPS, activeFps - FPS_STEP);
         } else if (elapsedNs < (long) (frameIntervalNs * 0.7)) {
-            activeJpegQuality = Math.min(maxQuality, activeJpegQuality + STEP_UP);
+            activeJpegQuality = Math.min(MAX_ADAPTIVE_QUALITY, activeJpegQuality + STEP_UP);
+            activeFps = Math.min(targetFps, activeFps + FPS_STEP);
         }
     }
 
