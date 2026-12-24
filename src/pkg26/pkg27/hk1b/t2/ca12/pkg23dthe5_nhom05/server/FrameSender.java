@@ -274,9 +274,11 @@ public class FrameSender extends Thread {
         if (elapsedNs > frameIntervalNs) {
             activeJpegQuality = Math.max(MIN_ADAPTIVE_QUALITY, activeJpegQuality - STEP_DOWN);
             activeFps = Math.max(MIN_ADAPTIVE_FPS, activeFps - FPS_STEP);
-        } else if (elapsedNs < (long) (frameIntervalNs * 0.7)) {
+        } else {
             activeJpegQuality = Math.min(MAX_ADAPTIVE_QUALITY, activeJpegQuality + STEP_UP);
-            activeFps = Math.min(targetFps, activeFps + FPS_STEP);
+            if (elapsedNs < (long) (frameIntervalNs * 0.7)) {
+                activeFps = Math.min(targetFps, activeFps + FPS_STEP);
+            }
         }
     }
 
