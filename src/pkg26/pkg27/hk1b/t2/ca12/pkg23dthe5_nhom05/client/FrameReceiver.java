@@ -27,7 +27,15 @@ public class FrameReceiver extends Thread {
 
         void onScreenInfo(int width, int height);
 
-        void onFrame(BufferedImage image);
+        /**
+         * Một khung hình đã giải nén xong và sẵn sàng hiển thị.
+         *
+         * @param image ảnh JPEG đã giải nén
+         * @param compressedBytes kích thước gói FRAME nhận được (byte)
+         * @param latencyNanos thời gian từ lúc nhận gói đến khi gọi hàm này
+         * (gồm giải nén JPEG và chờ luồng giao diện), tính bằng nano giây
+         */
+        void onFrame(BufferedImage image, int compressedBytes, long latencyNanos);
 
         void onDisconnected(String reason);
     }
@@ -65,9 +73,14 @@ public class FrameReceiver extends Thread {
                         SwingUtilities.invokeLater(() -> listener.onScreenInfo(width, height));
                     }
                 } else if (packet.type() == PacketType.FRAME) {
+                    long receivedNanos = System.nanoTime();
+                    int compressedBytes = packet.data().length;
                     BufferedImage image = ImageIO.read(new ByteArrayInputStream(packet.data()));
                     if (image != null) {
-                        SwingUtilities.invokeLater(() -> listener.onFrame(image));
+                        SwingUtilities.invokeLater(() -> {
+                            long latencyNanos = System.nanoTime() - receivedNanos;
+                            listener.onFrame(image, compressedBytes, latencyNanos);
+                        });
                     }
                 }
             }
