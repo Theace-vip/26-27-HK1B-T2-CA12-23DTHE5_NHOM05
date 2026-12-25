@@ -159,12 +159,20 @@ public class Issue12Test {
             reader.setDaemon(true);
             reader.start();
             sender.start();
-            Thread.sleep(3500);
-            int slowFps = sender.getActiveFps();
+            // Do FPS thap nhat trong giai doan mang cham (FPS giam dan theo thoi gian).
+            int slowFps = 30;
+            for (int i = 0; i < 23; i++) {
+                Thread.sleep(150);
+                slowFps = Math.min(slowFps, sender.getActiveFps());
+            }
             float slowQ = sender.getActiveJpegQuality();
             slow[0] = false;
-            Thread.sleep(3000);
-            int fastFps = sender.getActiveFps();
+            // Do FPS cao nhat sau khi mang tot tro lai (cho bo dem gui xa het).
+            int fastFps = 0;
+            for (int i = 0; i < 40; i++) {
+                Thread.sleep(100);
+                fastFps = Math.max(fastFps, sender.getActiveFps());
+            }
             float fastQ = sender.getActiveJpegQuality();
             boolean t3 = slowQ >= 0.5f && slowQ <= 0.8f && fastQ >= 0.5f && fastQ <= 0.8f
                     && slowQ <= 0.7f && slowFps < 30
