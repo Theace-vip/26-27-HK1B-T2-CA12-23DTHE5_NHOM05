@@ -27,6 +27,7 @@ public class RemoteClientFrame extends JFrame {
     private final JButton disconnectButton = new JButton("Ngắt kết nối");
     private final JLabel statusLabel = new JLabel("Chưa kết nối");
     private FrameReceiver frameReceiver;
+    private EventSender eventSender;
 
     public RemoteClientFrame() {
         super("Remote Desktop - Client");
@@ -90,7 +91,9 @@ public class RemoteClientFrame extends JFrame {
                     connectButton.setEnabled(false);
                     disconnectButton.setEnabled(true);
                     screenPanel.clearFrame();
+                    startEventSender();
                     startReceiver();
+                    screenPanel.requestFocusInWindow();
                 } catch (Exception e) {
                     Throwable cause = e.getCause() != null ? e.getCause() : e;
                     String message = cause instanceof IOException && cause.getMessage() != null
@@ -119,6 +122,7 @@ public class RemoteClientFrame extends JFrame {
             @Override
             public void onDisconnected(String reason) {
                 if (frameReceiver != null) {
+                    stopReceiver();
                     statusLabel.setText(reason);
                     connectButton.setEnabled(true);
                     disconnectButton.setEnabled(false);
@@ -130,6 +134,76 @@ public class RemoteClientFrame extends JFrame {
         frameReceiver.start();
     }
 
+    private void startEventSender() {
+        EventSender.ErrorListener errorListener = error -> SwingUtilities.invokeLater(() -> {
+            if (frameReceiver != null) {
+                stopReceiver();
+                stopEventSender();
+                client.disconnect();
+                screenPanel.clearFrame();
+                statusLabel.setText("Mất kết nối: " + error.getMessage());
+                connectButton.setEnabled(true);
+                disconnectButton.setEnabled(false);
+                setControlsEnabled(true);
+            }
+        });
+        eventSender = new EventSender(client.getOutputStream(), errorListener);
+        screenPanel.setEventListener(new RemoteScreenPanel.EventListener() {
+            @Override
+            public void onMouseMove(int x, int y) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendMouseMove(x, y);
+                }
+            }
+
+            @Override
+            public void onMousePress(int x, int y, int awtButton) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendMousePress(x, y, awtButton);
+                }
+            }
+
+            @Override
+            public void onMouseRelease(int x, int y, int awtButton) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendMouseRelease(x, y, awtButton);
+                }
+            }
+
+            @Override
+            public void onMouseWheel(int x, int y, int steps) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendMouseWheel(x, y, steps);
+                }
+            }
+
+            @Override
+            public void onKeyPress(int keyCode) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendKeyPress(keyCode);
+                }
+            }
+
+            @Override
+            public void onKeyRelease(int keyCode) {
+                EventSender sender = eventSender;
+                if (sender != null) {
+                    sender.sendKeyRelease(keyCode);
+                }
+            }
+        });
+    }
+
+    private void stopEventSender() {
+        eventSender = null;
+        screenPanel.setEventListener(null);
+    }
+
     private void stopReceiver() {
         if (frameReceiver != null) {
             frameReceiver.shutdown();
@@ -139,6 +213,7 @@ public class RemoteClientFrame extends JFrame {
 
     private void disconnect() {
         stopReceiver();
+        stopEventSender();
         client.disconnect();
         screenPanel.clearFrame();
         statusLabel.setText("Đã ngắt kết nối");
