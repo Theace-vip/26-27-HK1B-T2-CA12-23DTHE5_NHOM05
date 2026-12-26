@@ -1,4 +1,4 @@
-package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server;
+package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.network;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -9,6 +9,8 @@ import java.net.Socket;
 import java.util.Arrays;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketIO;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.PacketType;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.capture.ScreenCapture;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.media.ImageEncoder;
 
 /**
  * Luồng gửi khung hình màn hình của Server tới một Client qua TCP.

@@ -1,4 +1,4 @@
-package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client;
+package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;

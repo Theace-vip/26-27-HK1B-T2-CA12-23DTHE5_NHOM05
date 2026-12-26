@@ -1,4 +1,4 @@
-package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server;
+package pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.media;
 
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
