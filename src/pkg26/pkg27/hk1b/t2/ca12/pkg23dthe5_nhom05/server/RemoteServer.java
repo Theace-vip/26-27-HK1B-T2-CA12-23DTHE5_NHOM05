@@ -4,6 +4,8 @@ import java.awt.AWTException;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.capture.ScreenCapture;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.server.network.FrameSender;
 
 /** Điểm khởi chạy Server và quản lý vòng đời từng kết nối. */
 public final class RemoteServer {

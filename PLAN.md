@@ -139,23 +139,31 @@ y = panelY * screenH / panelHeight
 ## 5. Cấu trúc thư mục dự kiến
 
 ```
-src/pkg26/pkg27/hk1b/t2/ca12/pkg23dthe5_nhom05/
-├── common/
-│   ├── Packet.java            // Gói tin (loại gói, dữ liệu)
-│   ├── PacketType.java        // Hằng số loại gói
-│   └── PacketIO.java          // Hàm ghi/đọc gói tin
-├── server/
-│   ├── RemoteServer.java      // ServerSocket, chấp nhận Client
-│   ├── ScreenCapture.java     // Chụp màn hình bằng Robot
-│   ├── ImageEncoder.java      // Nén JPEG
-│   ├── FrameSender.java       // Gửi khung hình
-│   ├── EventReceiver.java     // Nhận sự kiện
-│   └── InputController.java   // Giả lập chuột/phím bằng Robot
-└── client/
-    ├── RemoteClient.java      // Kết nối TCP
-    ├── FrameReceiver.java     // Nhận khung hình
-    ├── EventSender.java       // Gửi sự kiện
-    └── RemoteClientFrame.java // Giao diện Swing
+26-27-HK1B-T2-CA12-23DTHE5_NHOM05/
+├── README.md, PLAN.md         // Tài liệu dự án
+├── build.xml, nbproject/      // Project NetBeans (lớp chính: App)
+├── demo/                      // Chương trình chạy thử: Demo, Issue4Test, Issue12Test
+└── src/pkg26/pkg27/hk1b/t2/ca12/pkg23dthe5_nhom05/
+    ├── App.java               // Điểm khởi động chính (mở giao diện Client)
+    ├── common/
+    │   ├── Packet.java        // Gói tin (loại gói, dữ liệu)
+    │   ├── PacketType.java    // Hằng số loại gói
+    │   └── PacketIO.java      // Hàm ghi/đọc gói tin
+    ├── server/
+    │   ├── capture/
+    │   │   └── ScreenCapture.java // Chụp màn hình bằng Robot
+    │   ├── media/
+    │   │   └── ImageEncoder.java  // Nén JPEG
+    │   └── network/
+    │       └── FrameSender.java   // Gửi khung hình
+    │       // (Issue #11) RemoteServer, EventReceiver, InputController
+    └── client/
+        ├── network/
+        │   ├── RemoteClient.java  // Kết nối TCP
+        │   └── FrameReceiver.java // Nhận khung hình
+        └── ui/
+            ├── RemoteClientFrame.java  // Giao diện Swing
+            └── RemoteScreenPanel.java  // Hiển thị khung hình
 ```
 
 - Tên package có thể giữ như project NetBeans hiện tại.
@@ -315,20 +323,21 @@ Không dùng máy/tài khoản của người khác để commit. Không commit 
 | Issue | Nội dung | Người làm | Nhãn | Milestone | Trạng thái |
 |---|---|---|---|---|---|
 | #1 | Thiết kế giao thức gói tin dùng chung cho Server và Client (`Packet`, `PacketType`, `PacketIO`) | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Đã xong (PR #5) |
-| #2 | Chụp màn hình, nén JPEG và gửi khung hình qua TCP | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Chờ duyệt (PR #6) |
-| #3 | Viết tài liệu dự án: `PLAN.md` và `README.md` | Nguyễn Thiếu Bảo | documentation | Tuần 1 | Chờ duyệt (PR #7) |
-| #4 | Nâng cấp Server: bỏ qua khung hình trùng lặp để giảm băng thông | Nguyễn Thiếu Bảo | enhancement | Tuần 2 | Chờ duyệt (PR #19) |
-| #8 | Client: tạo giao diện và kết nối TCP tới Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
-| #9 | Client: nhận và hiển thị khung hình màn hình Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
-| #10 | Client: bắt sự kiện chuột/bàn phím và gửi về Server | Võ Quốc Trí | enhancement | Tuần 2 | Chưa làm |
-| #11 | Server: quản lý kết nối, nhận sự kiện và giả lập chuột/bàn phím | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 2 | Chưa làm |
-| #12 | Nâng cấp Server: scale ảnh, chỉnh JPEG/FPS theo mạng và hỗ trợ nhiều Client | Nguyễn Thiếu Bảo | enhancement | Tuần 3 | Chưa làm |
-| #13 | Nâng cấp Client: hiển thị FPS/độ trễ, toàn màn hình và tự kết nối lại | Võ Quốc Trí | enhancement | Tuần 3 | Chưa làm |
-| #14 | Nâng cấp Server: xác thực mật khẩu/PIN, mã hóa TLS và ghi log kết nối | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 3 | Chưa làm |
+| #2 | Chụp màn hình, nén JPEG và gửi khung hình qua TCP | Nguyễn Thiếu Bảo | enhancement | Tuần 1 | Đã xong (PR #6) |
+| #3 | Viết tài liệu dự án: `PLAN.md` và `README.md` | Nguyễn Thiếu Bảo | documentation | Tuần 1 | Đã xong (PR #7) |
+| #4 | Nâng cấp Server: bỏ qua khung hình trùng lặp để giảm băng thông | Nguyễn Thiếu Bảo | enhancement | Tuần 2 | Đã xong (PR #19) |
+| #8 | Client: tạo giao diện và kết nối TCP tới Server | Võ Quốc Trí | enhancement | Tuần 2 | Đã xong (PR #20) |
+| #9 | Client: nhận và hiển thị khung hình màn hình Server | Võ Quốc Trí | enhancement | Tuần 2 | Đã xong (PR #21) |
+| #10 | Client: bắt sự kiện chuột/bàn phím và gửi về Server | Võ Quốc Trí | enhancement | Tuần 2 | Đã xong (PR #27) |
+| #11 | Server: quản lý kết nối, nhận sự kiện và giả lập chuột/bàn phím | Mai Quốc Lợi (23806114788) | enhancement | Tuần 2 | Chờ bổ sung (PR #22 mới có `InputController`, thiếu `RemoteServer` và `EventReceiver`) |
+| #12 | Nâng cấp Server: scale ảnh, chỉnh JPEG/FPS theo mạng và hỗ trợ nhiều Client | Nguyễn Thiếu Bảo | enhancement | Tuần 3 | Chờ duyệt (PR #23) |
+| #13 | Nâng cấp Client: hiển thị FPS/độ trễ, toàn màn hình và tự kết nối lại | Võ Quốc Trí | enhancement | Tuần 3 | Đã xong (PR #28) |
+| #14 | Nâng cấp Server: xác thực mật khẩu/PIN, mã hóa TLS và ghi log kết nối | Mai Quốc Lợi (23806114788) | enhancement | Tuần 3 | Chưa làm |
 | #15 | Nâng cấp Client: đồng bộ clipboard giữa Client và Server | Võ Quốc Trí | enhancement | Tuần 3 | Chưa làm |
 | #16 | Kiểm thử end-to-end trên 2 máy LAN (phía Client) và sửa lỗi | Võ Quốc Trí | enhancement | Tuần 4 | Chưa làm |
-| #17 | Kiểm thử end-to-end trên 2 máy LAN (phía Server) và sửa lỗi | MaiQuocLoi4788 (Người 3) | enhancement | Tuần 4 | Chưa làm |
-| #18 | Cập nhật README, bảng đóng góp, kịch bản demo và vấn đáp | Nguyễn Thiếu Bảo | documentation | Tuần 4 | Chưa làm |
+| #17 | Kiểm thử end-to-end trên 2 máy LAN (phía Server) và sửa lỗi | Mai Quốc Lợi (23806114788) | enhancement | Tuần 4 | Chưa làm |
+| #18 | Cập nhật README, bảng đóng góp, kịch bản demo và vấn đáp | Nguyễn Thiếu Bảo | documentation | Tuần 4 | Đã xong (PR #24) |
+| #25 | Phân chia lại mã nguồn thành các thư mục rõ ràng | Nguyễn Thiếu Bảo | enhancement | Tuần 4 | Chờ duyệt (PR #26) |
 
 ### 10.3. Nhánh và commit
 
@@ -368,9 +377,9 @@ Cập nhật `README.md` ở thư mục gốc, có bảng:
 
 | MSSV | Họ và Tên | Công việc đã thực hiện | Merge Requests |
 |---|---|---|---|
-| 2380614494 | Nguyễn Thiếu Bảo | Giao thức gói tin dùng chung; chụp màn hình, nén JPEG, gửi khung hình qua TCP | #5, #6 |
-| 2380614548 | Võ Quốc Trí | Giao diện Client, nhận/hiển thị khung hình, gửi sự kiện chuột/bàn phím | (cập nhật) |
-| (cập nhật) | (Thành viên 3) | Server quản lý kết nối, nhận sự kiện, giả lập chuột/bàn phím | (cập nhật) |
+| 2380614494 | Nguyễn Thiếu Bảo | Giao thức gói tin dùng chung; chụp màn hình, nén JPEG, gửi khung hình qua TCP; tài liệu dự án; bỏ qua khung hình trùng lặp; thu nhỏ ảnh theo Client, tự chỉnh JPEG/FPS, chọn màn hình; phân chia lại thư mục | #5, #6, #7, #19, #23 (chờ duyệt), #24, #26 (chờ duyệt) |
+| 2380614548 | Võ Quốc Trí | Giao diện Client, kết nối TCP, nhận và hiển thị khung hình giữ đúng tỷ lệ; bắt sự kiện chuột/bàn phím gửi về Server; FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại | #20, #21, #27, #28 |
+| 23806114788 | Mai Quốc Lợi | Giả lập chuột/bàn phím bằng Robot; Server quản lý kết nối, nhận sự kiện | #22 (chờ bổ sung) |
 
 ---
 
@@ -384,3 +393,31 @@ Cả 3 người xác nhận các điểm sau trong Tuần 1:
 4. Tên lớp và package theo mục 5.
 5. Người 1 tạo `common` và thông báo cho nhóm trước khi Người 2, Người 3 dùng.
 6. Mỗi người ghi rõ đã làm gì khi mở Pull Request để đối chiếu bảng đóng góp.
+
+---
+
+## 12. Kết quả kiểm thử và trạng thái thực tế (cập nhật 25/12/2026)
+
+### 12.1. Kiểm thử đã chạy (trên 1 máy, loopback)
+
+| Mã | Nội dung | Cách chạy | Kết quả |
+|---|---|---|---|
+| — | Giao thức gói tin (`Packet`, `PacketIO`, `PacketType`) | `Demo` (Issue #1) | OK: ghi/đọc gói, số nguyên |
+| T1 (một phần) | Server gửi `SCREEN_INFO` + `FRAME`, Client nhận ảnh JPEG | `Demo` / `Issue4Test` / `Issue12Test` | OK trên loopback |
+| T2 (một phần) | Bỏ qua khung trùng lặp (Issue #4) | `Issue4Test`: màn hình tĩnh 1,2 s → 1 khung; đổi màu → gửi khung mới; tắt bỏ qua → gửi liên tục | `ISSUE4_OK` |
+| T2 (một phần) | Thu nhỏ ảnh, tự chỉnh JPEG 0.5–0.8 và FPS, nhiều Client, chọn màn hình (Issue #12) | `Issue12Test`: 640×360 → 320×180 (1590 bytes so với 4328 bytes); mạng chậm fps=21, JPEG=0.52 → mạng tốt fps=30, JPEG=0.8; 3 Client cùng lúc 232 ms | `ISSUE12_OK` |
+| T1, T2 | Client nhận và hiển thị khung hình giữ tỷ lệ (Issue #9) | `FrameReceiver` + `RemoteScreenPanel` với Server giả (ảnh 320×180; khung 800×600 vẽ 800×450, khung 300×300 vẽ 300×169) | `ISSUE9_OK` |
+| T3–T5 | Điều khiển chuột/bàn phím | Client đã bắt sự kiện và gửi gói đúng giao thức (PR #27) | Chờ Issue #11 (Server nhận sự kiện) |
+| T6 | Ngắt kết nối giữa chừng | một phần: Server giả đóng kết nối, Client báo "Server đã đóng kết nối" | OK ở phía Client |
+| T7 | Chạy giữa 2 máy LAN | chưa chạy | Chờ `RemoteServer` (Issue #11) |
+| T8, T9 | Sai mật khẩu, rút mạng | chưa làm | Nâng cấp A7, A6 chưa thực hiện |
+
+> Ghi chú: `Demo`, `Issue4Test`, `Issue12Test` là chương trình chạy thử đặt trong thư mục `demo/` (PR #26); trước đây để trong `build/demo/` (không commit vì `build/` nằm trong `.gitignore`).
+
+### 12.2. Trạng thái thực tế trên `main`
+
+- Đã merge: Issue #1 (PR #5), #2 (PR #6), #3 (PR #7), #4 (PR #19), #8 (PR #20), #9 (PR #21), #10 (PR #27), #12 (PR #23), #13 (PR #28), #18 (PR #24).
+- Chờ duyệt: Issue #25 (PR #26 — phân chia lại mã nguồn thành các thư mục).
+- Chờ bổ sung: Issue #11 (PR #22 mới có `InputController`, thiếu `RemoteServer` và `EventReceiver`).
+- Chưa làm: Issue #14–#17.
+- Trên `main` chạy được Client (nhận, hiển thị khung hình, gửi sự kiện chuột/bàn phím, FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại); Server chưa có `RemoteServer` nên chưa chạy end-to-end.
