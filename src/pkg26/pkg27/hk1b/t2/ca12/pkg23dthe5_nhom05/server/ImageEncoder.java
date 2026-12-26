@@ -100,6 +100,39 @@ public final class ImageEncoder {
     }
 
     /**
+     * Thu nhỏ ảnh để vừa khung tối đa, giữ đúng tỷ lệ và không phóng to ảnh.
+     *
+     * <p>Dùng {@code maxWidth <= 0} để không giới hạn chiều rộng và
+     * {@code maxHeight <= 0} để không giới hạn chiều cao. Ảnh đã nằm trong
+     * giới hạn thì trả lại chính ảnh đó, không tạo ảnh mới.</p>
+     *
+     * @param source ảnh gốc
+     * @param maxWidth chiều rộng tối đa (<= 0: không giới hạn)
+     * @param maxHeight chiều cao tối đa (<= 0: không giới hạn)
+     * @return ảnh đã thu nhỏ (hoặc ảnh gốc nếu đã vừa)
+     */
+    public static BufferedImage scaleToFit(BufferedImage source, int maxWidth, int maxHeight) {
+        if (source == null) {
+            throw new IllegalArgumentException("Ảnh không được null");
+        }
+        int width = source.getWidth();
+        int height = source.getHeight();
+        double scale = 1.0;
+        if (maxWidth > 0) {
+            scale = Math.min(scale, maxWidth / (double) width);
+        }
+        if (maxHeight > 0) {
+            scale = Math.min(scale, maxHeight / (double) height);
+        }
+        if (scale >= 1.0) {
+            return source;
+        }
+        int targetWidth = Math.max(1, (int) Math.round(width * scale));
+        int targetHeight = Math.max(1, (int) Math.round(height * scale));
+        return resize(source, targetWidth, targetHeight);
+    }
+
+    /**
      * Chuyển ảnh sang hệ màu RGB để bộ ghi JPEG đọc được.
      */
     private static BufferedImage toRgb(BufferedImage image) {
