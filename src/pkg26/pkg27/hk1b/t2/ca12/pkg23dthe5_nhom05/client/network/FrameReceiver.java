@@ -37,6 +37,14 @@ public class FrameReceiver extends Thread {
          */
         void onFrame(BufferedImage image, int compressedBytes, long latencyNanos);
 
+        /**
+         * Nhận nội dung clipboard Server gửi về (gói {@link PacketType#CLIPBOARD_DATA}).
+         *
+         * @param data dữ liệu thô (UTF-8) của gói clipboard; dùng
+         * {@code ClipboardCodec.decode(data)} để đổi thành chuỗi
+         */
+        void onClipboardData(byte[] data);
+
         void onDisconnected(String reason);
     }
 
@@ -82,6 +90,9 @@ public class FrameReceiver extends Thread {
                             listener.onFrame(image, compressedBytes, latencyNanos);
                         });
                     }
+                } else if (packet.type() == PacketType.CLIPBOARD_DATA) {
+                    byte[] data = packet.data();
+                    SwingUtilities.invokeLater(() -> listener.onClipboardData(data));
                 }
             }
         } catch (EOFException e) {

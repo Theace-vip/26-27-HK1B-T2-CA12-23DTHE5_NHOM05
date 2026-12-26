@@ -7,6 +7,11 @@ import java.awt.GraphicsEnvironment;
 import java.awt.KeyEventDispatcher;
 import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -21,10 +26,12 @@ import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
 import javax.swing.Timer;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.ClipboardSync;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.ConnectionStats;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.EventSender;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.FrameReceiver;
 import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.client.network.RemoteClient;
+import pkg26.pkg27.hk1b.t2.ca12.pkg23dthe5_nhom05.common.ClipboardCodec;
 
 /**
  * Giao diện Client điều khiển màn hình từ xa.
@@ -37,12 +44,16 @@ public class RemoteClientFrame extends JFrame {
     private static final int STATS_INTERVAL_MS = 1000;
     private static final int RECONNECT_MIN_DELAY_MS = 1000;
     private static final int RECONNECT_MAX_DELAY_MS = 5000;
+    /** Thời gian giữ thông báo clipboard trên dòng trạng thái (giây). */
+    private static final long NOTICE_DURATION_NANOS = 4_000_000_000L;
 
     private final RemoteScreenPanel screenPanel = new RemoteScreenPanel();
     private final JTextField hostField = new JTextField("127.0.0.1", 12);
     private final JTextField portField = new JTextField(String.valueOf(RemoteClient.DEFAULT_PORT), 5);
     private final JButton connectButton = new JButton("Kết nối");
     private final JButton disconnectButton = new JButton("Ngắt kết nối");
+    private final JButton sendClipboardButton = new JButton("Gửi clipboard");
+    private final JButton fetchClipboardButton = new JButton("Lấy clipboard");
     private final JLabel statusLabel = new JLabel("Chưa kết nối");
     private final ConnectionStats stats = new ConnectionStats();
     private final Timer statsTimer = new Timer(STATS_INTERVAL_MS, e -> updateStatsStatus());
@@ -50,7 +61,12 @@ public class RemoteClientFrame extends JFrame {
     private RemoteClient client;
     private FrameReceiver frameReceiver;
     private EventSender eventSender;
+    private ClipboardSync clipboardSync;
     private Timer reconnectTimer;
+
+    /** Thông báo tạm thời (ví dụ kết quả clipboard) đang hiển thị trên dòng trạng thái. */
+    private String noticeText;
+    private long noticeUntilNanos;
 
     /** Người dùng chủ động ngắt -> không tự kết nối lại. */
     private boolean userDisconnected = true;
@@ -77,9 +93,13 @@ public class RemoteClientFrame extends JFrame {
         topBar.add(portField);
         topBar.add(connectButton);
         topBar.add(disconnectButton);
+        topBar.add(sendClipboardButton);
+        topBar.add(fetchClipboardButton);
         topBar.add(new JLabel("(F11: toàn màn hình)"));
 
         disconnectButton.setEnabled(false);
+        sendClipboardButton.setEnabled(false);
+        fetchClipboardButton.setEnabled(false);
 
         add(topBar, BorderLayout.NORTH);
         add(screenPanel, BorderLayout.CENTER);
@@ -87,6 +107,8 @@ public class RemoteClientFrame extends JFrame {
 
         connectButton.addActionListener(e -> connect());
         disconnectButton.addActionListener(e -> disconnect());
+        sendClipboardButton.addActionListener(e -> sendClipboardToServer());
+        fetchClipboardButton.addActionListener(e -> requestClipboardFromServer());
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosed(WindowEvent e) {
@@ -261,6 +283,14 @@ public class RemoteClientFrame extends JFrame {
             }
 
             @Override
+            public void onClipboardData(byte[] data) {
+                if (id != connectionId) {
+                    return;
+                }
+                handleClipboardData(data);
+            }
+
+            @Override
             public void onDisconnected(String reason) {
                 if (id != connectionId) {
                     return;
@@ -281,6 +311,9 @@ public class RemoteClientFrame extends JFrame {
             handleConnectionLost("Mất kết nối: " + error.getMessage());
         });
         eventSender = new EventSender(client.getOutputStream(), errorListener);
+        clipboardSync = new ClipboardSync(client.getOutputStream(), errorListener);
+        sendClipboardButton.setEnabled(true);
+        fetchClipboardButton.setEnabled(true);
         screenPanel.setEventListener(new RemoteScreenPanel.EventListener() {
             @Override
             public void onMouseMove(int x, int y) {
@@ -334,7 +367,91 @@ public class RemoteClientFrame extends JFrame {
 
     private void stopEventSender() {
         eventSender = null;
+        clipboardSync = null;
+        sendClipboardButton.setEnabled(false);
+        fetchClipboardButton.setEnabled(false);
         screenPanel.setEventListener(null);
+    }
+
+    /**
+     * Gửi clipboard văn bản của máy Client lên Server. Chuỗi quá lớn bị từ
+     * chối và báo trên dòng trạng thái, không gửi gì qua mạng.
+     */
+    private void sendClipboardToServer() {
+        ClipboardSync sync = clipboardSync;
+        if (sync == null) {
+            setNotice("Chưa kết nối tới Server");
+            return;
+        }
+        String text;
+        try {
+            text = readLocalClipboard();
+        } catch (IOException | UnsupportedFlavorException | IllegalStateException e) {
+            setNotice("Không đọc được clipboard máy Client: " + e.getMessage());
+            return;
+        }
+        if (text == null || text.isEmpty()) {
+            setNotice("Clipboard máy Client đang trống - không có gì để gửi");
+            return;
+        }
+        try {
+            sync.sendText(text);
+            setNotice("Đã gửi clipboard tới Server (" + text.length() + " ký tự)");
+        } catch (IOException e) {
+            setNotice("Không gửi được clipboard: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Yêu cầu Server gửi clipboard của máy Server về Client.
+     */
+    private void requestClipboardFromServer() {
+        ClipboardSync sync = clipboardSync;
+        if (sync == null) {
+            setNotice("Chưa kết nối tới Server");
+            return;
+        }
+        sync.requestFromServer();
+        setNotice("Đang lấy clipboard từ Server...");
+    }
+
+    /**
+     * Xử lý gói CLIPBOARD_DATA nhận từ Server: giải mã và đặt vào clipboard
+     * của máy Client. Gói quá lớn hoặc sai UTF-8 bị bỏ qua và báo lỗi.
+     */
+    private void handleClipboardData(byte[] data) {
+        String text;
+        try {
+            text = ClipboardCodec.decode(data);
+        } catch (IOException e) {
+            setNotice("Clipboard từ Server không hợp lệ: " + e.getMessage());
+            return;
+        }
+        if (text.isEmpty()) {
+            setNotice("Clipboard trên Server đang trống");
+            return;
+        }
+        try {
+            writeLocalClipboard(text);
+            setNotice("Đã nhận clipboard từ Server (" + text.length() + " ký tự)");
+        } catch (IllegalStateException e) {
+            setNotice("Không ghi được clipboard máy Client: " + e.getMessage());
+        }
+    }
+
+    private static String readLocalClipboard()
+            throws IOException, UnsupportedFlavorException {
+        Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+        if (!clipboard.isDataFlavorAvailable(DataFlavor.stringFlavor)) {
+            return null;
+        }
+        Object data = clipboard.getData(DataFlavor.stringFlavor);
+        return data instanceof String ? (String) data : null;
+    }
+
+    private static void writeLocalClipboard(String text) {
+        Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+        clipboard.setContents(new StringSelection(text), null);
     }
 
     private void stopReceiver() {
@@ -363,6 +480,7 @@ public class RemoteClientFrame extends JFrame {
         userDisconnected = true;
         connectionId++;
         reconnectAttempt = 0;
+        noticeText = null;
         cleanupConnection();
         setStatus("Đã ngắt kết nối");
         setControlsEnabled(true);
@@ -383,6 +501,11 @@ public class RemoteClientFrame extends JFrame {
         if (userDisconnected) {
             return;
         }
+        // Giữ thông báo clipboard trên dòng trạng thái một lúc trước khi trả lại số liệu.
+        if (noticeText != null && System.nanoTime() < noticeUntilNanos) {
+            return;
+        }
+        noticeText = null;
         ConnectionStats.Snapshot s = stats.takeSnapshot();
         setStatus(String.format(Locale.ROOT,
                 "Đã kết nối tới %s:%d  |  FPS: %.1f  |  Độ trễ: %.0f ms  |  Băng thông: %.0f KB/s",
@@ -391,6 +514,16 @@ public class RemoteClientFrame extends JFrame {
 
     private void setStatus(String text) {
         statusLabel.setText(text);
+    }
+
+    /**
+     * Hiện thông báo tạm thời trên dòng trạng thái. Số liệu FPS/độ trễ/băng
+     * thông quay lại sau {@link #NOTICE_DURATION_NANOS} nano giây.
+     */
+    private void setNotice(String text) {
+        noticeText = text;
+        noticeUntilNanos = System.nanoTime() + NOTICE_DURATION_NANOS;
+        setStatus(text);
     }
 
     private void setControlsEnabled(boolean enabled) {

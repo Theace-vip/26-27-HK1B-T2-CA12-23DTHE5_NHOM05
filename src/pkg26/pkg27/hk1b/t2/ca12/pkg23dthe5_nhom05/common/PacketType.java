@@ -37,6 +37,15 @@ public final class PacketType {
     /** Server trả kết quả xác thực: 1 = đúng, 0 = sai (Server -> Client). */
     public static final byte AUTH_RESULT = 10;
 
+    /** Client gửi nội dung clipboard (UTF-8, tối đa 64 KB) lên Server (Client -> Server). */
+    public static final byte CLIPBOARD_SET = 11;
+
+    /** Client yêu cầu lấy clipboard của Server, dữ liệu rỗng (Client -> Server). */
+    public static final byte CLIPBOARD_GET = 12;
+
+    /** Server trả nội dung clipboard (UTF-8, tối đa 64 KB) cho Client (Server -> Client). */
+    public static final byte CLIPBOARD_DATA = 13;
+
     private PacketType() {
     }
 }

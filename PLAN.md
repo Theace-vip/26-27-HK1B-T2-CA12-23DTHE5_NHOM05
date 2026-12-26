@@ -114,6 +114,9 @@ Mọi gói tin có dạng:
 | 8 | `KEY_RELEASE` | Client -> Server | 4 byte mã phím |
 | 9 | `AUTH` | Client -> Server | Chuỗi mật khẩu (chỉ dùng cho A7) |
 | 10 | `AUTH_RESULT` | Server -> Client | 1 byte (1 = đúng, 0 = sai) |
+| 11 | `CLIPBOARD_SET` | Client -> Server | Nội dung clipboard của Client (UTF-8, tối đa 64 KB) — đề xuất Issue #15 |
+| 12 | `CLIPBOARD_GET` | Client -> Server | Rỗng — yêu cầu lấy clipboard của Server — đề xuất Issue #15 |
+| 13 | `CLIPBOARD_DATA` | Server -> Client | Nội dung clipboard của Server (UTF-8, tối đa 64 KB) — đề xuất Issue #15 |
 
 ### 4.3. Quy ước tọa độ
 

@@ -121,12 +121,15 @@ public class EventSender {
         send(PacketType.KEY_RELEASE, PacketIO.toBytes(keyCode));
     }
 
-    private synchronized void send(byte type, byte[] data) {
-        try {
-            PacketIO.writePacket(out, type, data);
-        } catch (IOException e) {
-            if (errorListener != null) {
-                errorListener.onSendError(e);
+    private void send(byte type, byte[] data) {
+        // Khoá trên chính luồng gửi để không xen với gói clipboard (ClipboardSync).
+        synchronized (out) {
+            try {
+                PacketIO.writePacket(out, type, data);
+            } catch (IOException e) {
+                if (errorListener != null) {
+                    errorListener.onSendError(e);
+                }
             }
         }
     }

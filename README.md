@@ -120,7 +120,8 @@ src/pkg26/pkg27/hk1b/t2/ca12/pkg23dthe5_nhom05/
 ├── common/
 │   ├── Packet.java              # Gói tin (loại gói, dữ liệu)
 │   ├── PacketType.java          # Mã loại gói tin
-│   └── PacketIO.java            # Ghi/đọc gói tin, đổi số nguyên <-> byte
+│   ├── PacketIO.java            # Ghi/đọc gói tin, đổi số nguyên <-> byte
+│   └── ClipboardCodec.java      # Mã hoá/giải mã clipboard UTF-8, giới hạn 64 KB (Issue #15)
 ├── server/
 │   ├── capture/
 │   │   └── ScreenCapture.java   # Chụp màn hình bằng Robot (chọn màn hình: PR #23 chờ duyệt)
@@ -133,6 +134,7 @@ src/pkg26/pkg27/hk1b/t2/ca12/pkg23dthe5_nhom05/
 │   │   ├── RemoteClient.java    # Kết nối TCP
 │   │   ├── FrameReceiver.java   # Nhận SCREEN_INFO + FRAME, giải nén JPEG
 │   │   ├── EventSender.java     # Gửi sự kiện chuột/bàn phím (Issue #10)
+│   │   ├── ClipboardSync.java   # Gửi/yêu cầu clipboard qua TCP (Issue #15)
 │   │   └── ConnectionStats.java # Tính FPS, băng thông, độ trễ (Issue #13)
 │   └── ui/
 │       ├── RemoteClientFrame.java   # Giao diện Swing: nhập IP/cổng, FPS/độ trễ/băng thông, F11 toàn màn hình, tự kết nối lại
@@ -158,9 +160,13 @@ Mỗi gói gồm: `1 byte loại gói` + `4 byte độ dài dữ liệu` + `dữ
 | 8 | `KEY_RELEASE` | Client -> Server | `[mã phím]` |
 | 9 | `AUTH` | Client -> Server | Mật khẩu (nâng cấp) |
 | 10 | `AUTH_RESULT` | Server -> Client | `1` = đúng, `0` = sai (nâng cấp) |
+| 11 | `CLIPBOARD_SET` | Client -> Server | Nội dung clipboard của Client (UTF-8, tối đa 64 KB) |
+| 12 | `CLIPBOARD_GET` | Client -> Server | Rỗng — yêu cầu lấy clipboard của Server |
+| 13 | `CLIPBOARD_DATA` | Server -> Client | Nội dung clipboard của Server (UTF-8, tối đa 64 KB) |
 
 - Mã nút chuột: `1` = trái, `2` = giữa, `3` = phải.
 - Mã phím dùng `java.awt.event.KeyEvent` keyCode.
+- Clipboard: mã 11–13 do Issue #15 đề xuất (cần nhóm thống nhất). Giới hạn 64 KB (`ClipboardCodec.MAX_CLIPBOARD_BYTES`), mã hoá UTF-8. Phía Server cần xử lý `CLIPBOARD_SET` (đặt clipboard máy Server) và trả lời `CLIPBOARD_GET` bằng `CLIPBOARD_DATA`.
 - Cổng mặc định: `12345`.
 - Ảnh `FRAME` có thể được thu nhỏ tối đa còn chiều rộng `1280` px (hoặc theo `setTargetSize` của `FrameSender`, PR #23 chờ duyệt). Client vẫn dùng `SCREEN_INFO` (kích thước gốc) để quy đổi tọa độ chuột.
 
